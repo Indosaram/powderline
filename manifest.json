@@ -3,18 +3,18 @@
   "mode": "static",
   "platform": "swiftui",
   "framework": "swiftui",
-  "bundleBytes": 15124954,
-  "browserRuntimeBytes": 526240,
+  "bundleBytes": 15125231,
+  "browserRuntimeBytes": 526517,
   "appName": "PowderlineApp",
   "previewId": "powderline",
   "baseUrl": "./",
   "device": "iphone-17-pro",
-  "builtAt": "2026-12-30T00:25:05.465Z",
+  "builtAt": "2026-12-30T00:50:59.722Z",
   "entryHtml": "index.html",
   "manifestUrl": "manifest.json",
   "wasmUrl": "assets/app.d58958f5.wasm",
-  "compositorWorkerUrl": "compositor-worker.580cb0d9.js",
-  "browserRuntimeUrl": "assets/browser-runtime.0314c7e8.js",
+  "compositorWorkerUrl": "compositor-worker.e7676827.js",
+  "browserRuntimeUrl": "assets/browser-runtime.cd65823a.js",
   "assets": {
     "engineWasmUrl": "assets/openpeach_engine.c53e1c93.wasm",
     "canvaskitJsUrl": "canvaskit/canvaskit.44377759.js",
@@ -31,14 +31,14 @@
       "bytes": 14598714
     },
     {
-      "path": "assets/browser-runtime.0314c7e8.js",
-      "sha256": "0314c7e87cdd3da7a2d886d74e1ac788ac58c46cce0c2da2d708541fd03d9d97",
-      "bytes": 526240
+      "path": "assets/browser-runtime.cd65823a.js",
+      "sha256": "cd65823a8ced350b79db91824552b5e57f91474b22f56f490d3111869b271feb",
+      "bytes": 526517
     },
     {
-      "path": "compositor-worker.580cb0d9.js",
-      "sha256": "580cb0d9da638e10caf8daa7849a1f82749aa715662602ed9db77516515b3176",
-      "bytes": 146572
+      "path": "compositor-worker.e7676827.js",
+      "sha256": "e76768275386b3418d98c0cea4e3feefc31b3b9bce0b0cdf765425499eebd734",
+      "bytes": 148452
     },
     {
       "path": "assets/openpeach_engine.c53e1c93.wasm",
@@ -67,7 +67,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "c5706e4facc8a4f8991660bae13a962298c2c5c8286a1eb8392268c8a74b5727",
+      "sha256": "5b6cb2b67ce1c3b3acfea99828c058eb105d96f5f3932eb6b8f2322a3b0505c7",
       "bytes": 282451
     },
     {

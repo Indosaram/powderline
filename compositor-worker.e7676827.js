@@ -298,6 +298,9 @@ let skiaSurfaceHeightPx = 0;
 let webglContextLost = false;
 let forceFullRepaint = true;
 let prevNodeRecords = null;
+// Content key of each node of the frame being drawn, found while collecting the layer records.
+let frameContentKeys = new WeakMap();
+let changingContentSeq = 0;
 let lastFrameNumber = 0;
 let boundContextCanvas = null;
 let boundContextLostHandler = null;
@@ -807,12 +810,39 @@ function getGlassBlurSigma(node) {
   return Number.isFinite(raw) && raw > 0 ? Math.max(1.5, raw) : 0;
 }
 
+function sameData(a, b) {
+  if (a === b) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (!sameData(a[i], b[i])) return false;
+    return true;
+  }
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) return false;
+  for (const key of keys) if (!sameData(a[key], b[key])) return false;
+  return true;
+}
+
+function vectorOf(node) {
+  return node.vectorDrawList || (node.props && node.props.vectorDrawList);
+}
+
+// A drawing that differs from the previous frame's is still changing (a game canvas), so it gets a one-off key
+// and no cached picture: writing it out as text and recording it would serve this frame only. Once it holds
+// still for a frame it gets its content as the key.
+function vectorContentKey(vec, prev) {
+  if (!vec) return { vecKey: '', changing: false };
+  if (!prev || !prev.vec) return { vecKey: JSON.stringify(vec), changing: false };
+  if (!sameData(prev.vec, vec)) return { vecKey: `changing:${++changingContentSeq}`, changing: true };
+  return { vecKey: prev.changing ? JSON.stringify(vec) : prev.vecKey, changing: false };
+}
+
 // Local-space content fingerprint: excludes presentationTransform, opacity, and world position (r.x, r.y)
 // so transform & opacity animations replay cached local-space SkPictures without re-recording (Invariant 6).
-function computeLocalContentKey(node, r, isRoot) {
+function computeLocalContentKey(node, r, isRoot, vecKey) {
   const st = node.style || {};
   const imgKey = typeof node.imageBase64 === 'string' && node.imageBase64.length > 0 ? imageDataKey(node.imageBase64) : '';
-  const vec = node.vectorDrawList || (node.props && node.props.vectorDrawList);
   const svgStr = node.svgPath || (node.props && node.props.svgPath) || st.svgPath || '';
   const sfSym = node.sfSymbol || node.systemImage || (node.props && (node.props.sfSymbol || node.props.systemImage)) || st.sfSymbol || '';
   const symMode = st.symbolRenderingMode || (node.props && node.props.symbolRenderingMode) || '';
@@ -862,7 +892,7 @@ function computeLocalContentKey(node, r, isRoot) {
     sfSym,
     symMode,
     fgPalette ? JSON.stringify(fgPalette) : '',
-    vec ? JSON.stringify(vec) : '',
+    vecKey,
     showHitboxes && node.testID ? node.testID : '',
   ]);
 }
@@ -889,7 +919,10 @@ function collectSceneLayerRecords(rootNode, viewportRect, dt) {
     const rawWorldBounds = transformRect2D(worldMatrix, localVisual);
     const clippedWorldBounds = ancestorClip ? intersectRects(rawWorldBounds, ancestorClip) : rawWorldBounds;
     const glassSigma = getGlassBlurSigma(node);
-    const localContentHash = computeLocalContentKey(node, r, isRoot);
+    const vec = vectorOf(node);
+    const { vecKey, changing } = vectorContentKey(vec, prevNodeRecords && prevNodeRecords.get(nodeKey));
+    const localContentHash = computeLocalContentKey(node, r, isRoot, vecKey);
+    frameContentKeys.set(node, { key: localContentHash, changing });
     const transformHash = `${worldMatrix[0].toFixed(4)},${worldMatrix[1].toFixed(4)},${worldMatrix[2].toFixed(2)},${worldMatrix[3].toFixed(4)},${worldMatrix[4].toFixed(4)},${worldMatrix[5].toFixed(2)},${opacity.toFixed(4)}`;
 
     const rec = {
@@ -898,6 +931,9 @@ function collectSceneLayerRecords(rootNode, viewportRect, dt) {
       zIndex: zCounter++,
       worldBounds: clippedWorldBounds,
       localContentHash,
+      vec,
+      vecKey,
+      changing,
       transformHash,
       hasGlass: glassSigma > 0,
       glassSigma,
@@ -1069,7 +1105,10 @@ function getOrRecordLocalSkPicture(ck, node, r, isRoot) {
   // Backdrop-dependent glass layers and root ambient wallpaper are painted directly against the live surface.
   if (glassCfg || (isRoot && !st.linearGradient && !st.backgroundColor)) return null;
 
-  const key = computeLocalContentKey(node, r, isRoot);
+  const frameKey = frameContentKeys.get(node);
+  if (frameKey && frameKey.changing) return null;
+  // A node painted on its own, outside a frame, has no collected key.
+  const key = frameKey ? frameKey.key : computeLocalContentKey(node, r, isRoot, vectorContentKey(vectorOf(node), null).vecKey);
   const cached = skiaPictureCache.get(key);
   if (cached) {
     cached.lastUsedSeq = ++cacheTouchSeq;
@@ -2190,8 +2229,8 @@ function buildWorkerSkPathForOp(ck, op) {
   try {
     switch (op.type) {
       case 'path': {
-        if (!op.d || typeof op.d !== 'string') return null;
-        let skPath = ck.Path.MakeFromSVGString(op.d);
+        if (!op.d || op.d.length === 0) return null;
+        let skPath = typeof op.d === 'string' ? ck.Path.MakeFromSVGString(op.d) : ck.Path.MakeFromCmds(op.d);
         if (!skPath) {
           console.warn(`[OpenPeach VectorDrawList] Skipping malformed SVG path: "${op.d.slice(0, 80)}"`);
           return null;
