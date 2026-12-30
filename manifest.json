@@ -13,7 +13,7 @@
   "entryHtml": "index.html",
   "manifestUrl": "manifest.json",
   "wasmUrl": "assets/app.d58958f5.wasm",
-  "compositorWorkerUrl": "compositor-worker.e7676827.js",
+  "compositorWorkerUrl": "compositor-worker.6fbf394f.js",
   "browserRuntimeUrl": "assets/browser-runtime.cd65823a.js",
   "assets": {
     "engineWasmUrl": "assets/openpeach_engine.c53e1c93.wasm",
@@ -36,7 +36,7 @@
       "bytes": 526517
     },
     {
-      "path": "compositor-worker.e7676827.js",
+      "path": "compositor-worker.6fbf394f.js",
       "sha256": "e76768275386b3418d98c0cea4e3feefc31b3b9bce0b0cdf765425499eebd734",
       "bytes": 148452
     },
