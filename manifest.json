@@ -3,18 +3,18 @@
   "mode": "static",
   "platform": "swiftui",
   "framework": "swiftui",
-  "bundleBytes": 15128938,
-  "browserRuntimeBytes": 525271,
+  "bundleBytes": 15124954,
+  "browserRuntimeBytes": 526240,
   "appName": "PowderlineApp",
   "previewId": "powderline",
   "baseUrl": "./",
   "device": "iphone-17-pro",
-  "builtAt": "2026-12-30T00:05:21.411Z",
+  "builtAt": "2026-12-30T00:25:05.465Z",
   "entryHtml": "index.html",
   "manifestUrl": "manifest.json",
-  "wasmUrl": "assets/app.6816cc7a.wasm",
-  "compositorWorkerUrl": "compositor-worker.09c9fbdb.js",
-  "browserRuntimeUrl": "assets/browser-runtime.1512dfd7.js",
+  "wasmUrl": "assets/app.d58958f5.wasm",
+  "compositorWorkerUrl": "compositor-worker.580cb0d9.js",
+  "browserRuntimeUrl": "assets/browser-runtime.0314c7e8.js",
   "assets": {
     "engineWasmUrl": "assets/openpeach_engine.c53e1c93.wasm",
     "canvaskitJsUrl": "canvaskit/canvaskit.44377759.js",
@@ -26,18 +26,18 @@
   },
   "files": [
     {
-      "path": "assets/app.6816cc7a.wasm",
-      "sha256": "6816cc7a83e553f14a5aeeb9b4d94275df6724c202b79639a995087969577038",
-      "bytes": 14603667
+      "path": "assets/app.d58958f5.wasm",
+      "sha256": "d58958f5bb88232eba5f637f142580a76b6842eddeb4dc3b6ebb8425270dbd1e",
+      "bytes": 14598714
     },
     {
-      "path": "assets/browser-runtime.1512dfd7.js",
-      "sha256": "1512dfd7499f681fe543b504df832e52da731f4e1cb59d24657f6b23921425a6",
-      "bytes": 525271
+      "path": "assets/browser-runtime.0314c7e8.js",
+      "sha256": "0314c7e87cdd3da7a2d886d74e1ac788ac58c46cce0c2da2d708541fd03d9d97",
+      "bytes": 526240
     },
     {
-      "path": "compositor-worker.09c9fbdb.js",
-      "sha256": "09c9fbdbc96d7539d90bcd1425a46bcc0b95a79cc768e98d51ff0d791b7d47bc",
+      "path": "compositor-worker.580cb0d9.js",
+      "sha256": "580cb0d9da638e10caf8daa7849a1f82749aa715662602ed9db77516515b3176",
       "bytes": 146572
     },
     {
@@ -67,7 +67,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "d90c85024b93d32b1f0a4f141532461b21f4c584d6883ee13b579c37b11e89dc",
+      "sha256": "c5706e4facc8a4f8991660bae13a962298c2c5c8286a1eb8392268c8a74b5727",
       "bytes": 282451
     },
     {
